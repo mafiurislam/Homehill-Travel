@@ -1,7 +1,11 @@
 @extends('layouts.app')
 
-@section('title', $package->name . ' Tour Package — Hills Home Travels')
+@section('title', $package->name . ' Tour Package — ' . ($site['site_name'] ?? 'Hills Home Travels'))
 @section('meta_description', $package->short_description ?? $package->description)
+
+@php
+    $waNumber = preg_replace('/[^0-9]/', '', $site['whatsapp'] ?? '919088877795');
+@endphp
 
 @section('content')
 
@@ -47,7 +51,7 @@
                         <span>Book This Tour</span>
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
                     </button>
-                    <a href="https://wa.me/919088877795?text=Hello%20Hills%20Home%20Travels!%20I%20am%20inquiring%20about:%20{{ urlencode($package->name) }}%20({{ urlencode($package->destination) }})." target="_blank" rel="noopener noreferrer" class="rounded-full bg-[#25D366] px-5 py-3.5 text-sm font-semibold text-white shadow-soft hover:brightness-105 transition-all flex items-center gap-2">
+                    <a href="https://wa.me/{{ $waNumber }}?text=Hello%20{{ urlencode($site['site_name']) }}!%20I%20am%20inquiring%20about:%20{{ urlencode($package->name) }}%20({{ urlencode($package->destination) }})." target="_blank" rel="noopener noreferrer" class="rounded-full bg-[#25D366] px-5 py-3.5 text-sm font-semibold text-white shadow-soft hover:brightness-105 transition-all flex items-center gap-2">
                         <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M12.031 2C6.495 2 2 6.495 2 12.031c0 1.968.568 3.805 1.554 5.358L2 22l4.773-1.523A9.974 9.974 0 0012.031 22C17.568 22 22 17.505 22 12.031 22 6.495 17.568 2 12.031 2zm5.79 14.394c-.24.673-1.397 1.285-1.928 1.365-.497.075-1.144.108-3.411-.83-2.902-1.201-4.757-4.148-4.901-4.341-.143-.193-1.168-1.553-1.168-2.96 0-1.408.736-2.099.997-2.387.261-.287.57-.359.761-.359.19 0 .381.002.548.01.177.009.414-.067.648.495.24.575.814 1.986.885 2.13.072.143.12.311.024.498-.096.186-.144.3-.287.467-.144.167-.302.373-.432.5-.144.144-.294.3-.127.587.167.287.742 1.226 1.593 1.984 1.096.976 2.02 1.278 2.308 1.422.287.144.455.12.623-.072.167-.193.717-.837.909-1.125.19-.287.382-.24.644-.144.263.096 1.666.786 1.953.93.287.144.478.215.548.334.072.12.072.694-.168 1.367z"/></svg>
                         <span>WhatsApp</span>
                     </a>
@@ -142,7 +146,7 @@
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
                     </button>
 
-                    <a href="https://wa.me/919088877795?text=Hello%20Hills%20Home!%20I%20am%20interested%20in%20{{ urlencode($package->name) }}%20({{ urlencode($package->destination) }})" target="_blank" rel="noopener noreferrer" class="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#25D366] py-3.5 text-sm font-semibold text-white hover:brightness-105 transition-all">
+                    <a href="https://wa.me/{{ $waNumber }}?text=Hello%20{{ urlencode($site['site_name']) }}!%20I%20am%20interested%20in%20{{ urlencode($package->name) }}%20({{ urlencode($package->destination) }})" target="_blank" rel="noopener noreferrer" class="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#25D366] py-3.5 text-sm font-semibold text-white hover:brightness-105 transition-all">
                         <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M12.031 2C6.495 2 2 6.495 2 12.031c0 1.968.568 3.805 1.554 5.358L2 22l4.773-1.523A9.974 9.974 0 0012.031 22C17.568 22 22 17.505 22 12.031 22 6.495 17.568 2 12.031 2zm5.79 14.394c-.24.673-1.397 1.285-1.928 1.365-.497.075-1.144.108-3.411-.83-2.902-1.201-4.757-4.148-4.901-4.341-.143-.193-1.168-1.553-1.168-2.96 0-1.408.736-2.099.997-2.387.261-.287.57-.359.761-.359.19 0 .381.002.548.01.177.009.414-.067.648.495.24.575.814 1.986.885 2.13.072.143.12.311.024.498-.096.186-.144.3-.287.467-.144.167-.302.373-.432.5-.144.144-.294.3-.127.587.167.287.742 1.226 1.593 1.984 1.096.976 2.02 1.278 2.308 1.422.287.144.455.12.623-.072.167-.193.717-.837.909-1.125.19-.287.382-.24.644-.144.263.096 1.666.786 1.953.93.287.144.478.215.548.334.072.12.072.694-.168 1.367z"/></svg>
                         <span>Instant WhatsApp Inquiry</span>
                     </a>

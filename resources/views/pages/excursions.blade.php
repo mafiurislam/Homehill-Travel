@@ -7,7 +7,7 @@
     <!-- Hero Banner with Breadcrumbs -->
     <section class="relative pt-32 pb-20 overflow-hidden">
         <div class="absolute inset-0">
-            <img src="{{ asset('images/excursion.jpg') }}" alt="Excursions" class="h-full w-full object-cover">
+            <img src="{{ \App\Services\SiteContent::imageUrl('excursion_hero_image', 'images/excursion.jpg') }}" alt="{{ $site['excursion_hero_title'] }}" class="h-full w-full object-cover">
             <div class="absolute inset-0 bg-gradient-to-b from-black/70 via-black/55 to-black/80"></div>
         </div>
 
@@ -17,15 +17,15 @@
                 <span>&gt;</span>
                 <a href="{{ route('services') }}" class="hover:text-white transition-colors">Services</a>
                 <span>&gt;</span>
-                <span class="text-white font-medium">Excursions</span>
+                <span class="text-white font-medium">{{ $site['excursion_hero_title'] }}</span>
             </nav>
 
             <h1 class="text-4xl sm:text-5xl lg:text-6xl font-bold text-white leading-tight">
-                Excursions & Day Tours
+                {{ $site['excursion_hero_title'] }}
             </h1>
 
             <p class="mt-4 max-w-2xl mx-auto text-base sm:text-lg text-white/85 leading-relaxed">
-                Short-distance adventures, sunrise expeditions, wildlife safaris, and heritage walks designed for quick, refreshing getaways.
+                {{ $site['excursion_hero_subtitle'] }}
             </p>
         </div>
     </section>
@@ -36,13 +36,13 @@
             <div class="lg:col-span-2 space-y-5">
                 <span class="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold uppercase tracking-[0.2em] text-primary">
                     <span class="h-px w-8 bg-primary/40"></span>
-                    Short Escapes
+                    {{ $site['excursion_eyebrow'] }}
                 </span>
                 <h2 class="text-3xl sm:text-4xl font-bold text-foreground">
-                    Discover More in Less Time With Handcrafted Day Tours
+                    {{ $site['excursion_title'] }}
                 </h2>
                 <p class="text-sm sm:text-base text-muted-foreground leading-relaxed">
-                    Short on time? Our excursions allow you to witness Tiger Hill sunrises, take heritage toy train rides through tea estates, go on Dooars elephant safaris, or hike living root bridges in a single well-spent day.
+                    {{ $site['excursion_desc'] }}
                 </p>
             </div>
 

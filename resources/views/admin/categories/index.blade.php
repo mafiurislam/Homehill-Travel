@@ -1,117 +1,212 @@
 @extends('layouts.admin')
 
 @section('title', 'Manage Categories')
-@section('page_title', 'Tour Categories & Destinations')
+@section('page_title', 'Tour Categories & Destinations (CRUD)')
+@section('page_subtitle', 'Add, edit, reorder & directly upload photos for every destination category')
 
 @section('content')
 
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        
-        <!-- Categories Table (2 cols) -->
-        <div class="lg:col-span-2 rounded-3xl bg-white p-6 shadow-soft border border-border">
-            <h3 class="text-base font-bold text-foreground mb-4">All Active Categories</h3>
+    <div class="adm-split-layout">
 
-            <div class="overflow-x-auto">
-                <table class="w-full text-left text-xs">
-                    <thead>
-                        <tr class="text-muted-foreground border-b border-border">
-                            <th class="pb-3 font-semibold">Image</th>
-                            <th class="pb-3 font-semibold">Title</th>
-                            <th class="pb-3 font-semibold">Slug</th>
-                            <th class="pb-3 font-semibold">Packages</th>
-                            <th class="pb-3 font-semibold">Order</th>
-                            <th class="pb-3 font-semibold text-right">Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-border">
-                        @foreach($categories as $cat)
+        <!-- Categories Table -->
+        <div class="adm-section-card">
+            <div class="adm-section-header accent-emerald">
+                <div class="adm-section-title-wrap">
+                    <span class="adm-nav-ico ico-emerald">
+                        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/></svg>
+                    </span>
+                    <div>
+                        <h3 class="adm-section-title">All Active Categories ({{ $categories->count() }})</h3>
+                        <p class="adm-section-desc">Shown on Home circular grid, Services & Packages filter tabs</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="adm-section-body">
+                <div class="adm-table-wrap">
+                    <table class="adm-table">
+                        <thead>
                             <tr>
-                                <td class="py-3">
-                                    <img src="{{ $cat->image_url }}" alt="{{ $cat->title }}" class="h-10 w-12 rounded-lg object-cover">
-                                </td>
-                                <td class="py-3 font-bold text-foreground">
-                                    <a href="{{ route('packages.category', $cat->slug) }}" target="_blank" class="hover:text-primary transition-colors">
-                                        {{ $cat->title }}
-                                    </a>
-                                </td>
-                                <td class="py-3 text-muted-foreground font-mono text-[11px]">
-                                    {{ $cat->slug }}
-                                </td>
-                                <td class="py-3 font-medium text-foreground">
-                                    <span class="rounded-full bg-emerald-50 text-emerald-800 px-2 py-0.5 text-[11px] font-semibold">
-                                        {{ $cat->packages_count ?? 0 }} packages
-                                    </span>
-                                </td>
-                                <td class="py-3 text-muted-foreground">
-                                    {{ $cat->order }}
-                                </td>
-                                <td class="py-3 text-right">
-                                    <form method="POST" action="{{ route('admin.categories.delete', $cat->id) }}" class="inline" onsubmit="return confirm('Delete category {{ addslashes($cat->title) }}?')">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit" class="inline-flex items-center justify-center h-7 px-2.5 rounded-lg bg-red-50 text-red-600 hover:bg-red-100 font-semibold text-[11px]">
-                                            Delete
-                                        </button>
-                                    </form>
-                                </td>
+                                <th>Photo</th>
+                                <th>Title & Tagline</th>
+                                <th>Packages</th>
+                                <th>Order</th>
+                                <th style="text-align:right">Actions</th>
                             </tr>
-                        @endforeach
-                    </tbody>
-                </table>
+                        </thead>
+                        <tbody>
+                            @foreach($categories as $cat)
+                                <tr>
+                                    <td>
+                                        <img src="{{ $cat->image_url }}" alt="{{ $cat->title }}" style="width:52px;height:52px;border-radius:999px;object-fit:cover;border:2px solid #a7f3d0">
+                                    </td>
+                                    <td>
+                                        <a href="{{ route('packages.category', $cat->slug) }}" target="_blank" class="font-bold" style="color:#0f172a">{{ $cat->title }}</a>
+                                        <div class="text-xs text-muted">{{ $cat->short ?: $cat->slug }}</div>
+                                    </td>
+                                    <td>
+                                        <span class="adm-badge badge-emerald">{{ $cat->packages_count ?? 0 }} tours</span>
+                                    </td>
+                                    <td class="font-bold text-muted">{{ $cat->order }}</td>
+                                    <td style="text-align:right;white-space:nowrap">
+                                        @php
+                                            $catEditPayload = [
+                                                'id' => $cat->id,
+                                                'title' => $cat->title,
+                                                'slug' => $cat->slug,
+                                                'short' => $cat->short,
+                                                'description' => $cat->description,
+                                                'order' => $cat->order,
+                                                'image_url' => $cat->image_url,
+                                                'action' => route('admin.categories.update', $cat->id),
+                                            ];
+                                        @endphp
+                                        <div class="flex-row" style="justify-content:flex-end;gap:6px">
+                                            <button type="button" class="btn btn-sm btn-soft-sky"
+                                                    data-edit="{{ json_encode($catEditPayload) }}"
+                                                    onclick="openCategoryEditModal(JSON.parse(this.dataset.edit))">
+                                                Edit
+                                            </button>
+                                            <form method="POST" action="{{ route('admin.categories.delete', $cat->id) }}" onsubmit="return confirm('Delete category {{ addslashes($cat->title) }}?')">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="submit" class="btn btn-sm btn-soft-rose">Delete</button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
             </div>
         </div>
 
-        <!-- Add Category Form (1 col) -->
-        <div class="rounded-3xl bg-white p-6 shadow-soft border border-border h-fit">
-            <h3 class="text-base font-bold text-foreground mb-4">Add New Category</h3>
-
-            <form method="POST" action="{{ route('admin.categories.store') }}" class="space-y-4">
-                @csrf
-
-                <div>
-                    <label class="block text-xs font-semibold text-foreground uppercase tracking-wider mb-1">Title *</label>
-                    <input type="text" name="title" required placeholder="e.g. Bhutan & Nepal" 
-                           class="w-full rounded-xl border border-border bg-white px-3.5 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary">
+        <!-- Add Category Form (Direct Upload) -->
+        <div class="adm-section-card">
+            <div class="adm-section-header accent-indigo">
+                <div class="adm-section-title-wrap">
+                    <span class="adm-nav-ico ico-indigo">
+                        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" d="M12 4v16m8-8H4"/></svg>
+                    </span>
+                    <div>
+                        <h3 class="adm-section-title">Add New Category</h3>
+                        <p class="adm-section-desc">Direct photo upload — no URL needed</p>
+                    </div>
                 </div>
+            </div>
+            <div class="adm-section-body">
+                <form method="POST" action="{{ route('admin.categories.store') }}" enctype="multipart/form-data">
+                    @csrf
 
-                <div>
-                    <label class="block text-xs font-semibold text-foreground uppercase tracking-wider mb-1">Slug (optional)</label>
-                    <input type="text" name="slug" placeholder="e.g. bhutan-nepal" 
-                           class="w-full rounded-xl border border-border bg-white px-3.5 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary">
-                </div>
+                    <x-admin.image-upload name="image_file" label="Category Photo" :current="asset('images/darjeeling.jpg')" />
 
-                <div>
-                    <label class="block text-xs font-semibold text-foreground uppercase tracking-wider mb-1">Short Tagline</label>
-                    <input type="text" name="short" placeholder="Brief tagline..." 
-                           class="w-full rounded-xl border border-border bg-white px-3.5 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary">
-                </div>
+                    <div class="adm-field">
+                        <label class="adm-label">Category Title *</label>
+                        <input type="text" name="title" required placeholder="e.g. Bhutan & Nepal" class="adm-input">
+                    </div>
 
-                <div>
-                    <label class="block text-xs font-semibold text-foreground uppercase tracking-wider mb-1">Description</label>
-                    <textarea name="description" rows="2" placeholder="Detailed description..." 
-                              class="w-full rounded-xl border border-border bg-white px-3.5 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary"></textarea>
-                </div>
+                    <div class="adm-field">
+                        <label class="adm-label">Slug (optional)</label>
+                        <input type="text" name="slug" placeholder="auto-generated if empty" class="adm-input">
+                    </div>
 
-                <div>
-                    <label class="block text-xs font-semibold text-foreground uppercase tracking-wider mb-1">Image Path</label>
-                    <input type="text" name="image" value="images/darjeeling.jpg" 
-                           class="w-full rounded-xl border border-border bg-white px-3.5 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary">
-                </div>
+                    <div class="adm-field">
+                        <label class="adm-label">Short Tagline</label>
+                        <input type="text" name="short" placeholder="Brief destination tagline..." class="adm-input">
+                    </div>
 
-                <div>
-                    <label class="block text-xs font-semibold text-foreground uppercase tracking-wider mb-1">Order Index</label>
-                    <input type="number" name="order" value="10" 
-                           class="w-full rounded-xl border border-border bg-white px-3.5 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary">
-                </div>
+                    <div class="adm-field">
+                        <label class="adm-label">Description</label>
+                        <textarea name="description" rows="2" placeholder="Displayed on category page hero..." class="adm-textarea"></textarea>
+                    </div>
 
-                <div class="pt-2">
-                    <button type="submit" class="w-full rounded-xl bg-primary py-2.5 text-xs font-semibold text-white shadow-soft hover:bg-primary-light transition-all">
-                        Save Category
+                    <div class="adm-field">
+                        <label class="adm-label">Display Order</label>
+                        <input type="number" name="order" value="10" class="adm-input">
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-full mt-3">
+                        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" d="M5 13l4 4L19 7"/></svg>
+                        <span>Save New Category</span>
                     </button>
-                </div>
-            </form>
+                </form>
+            </div>
         </div>
 
     </div>
 
+    <!-- Edit Category Modal -->
+    <div id="catEditModal" class="adm-modal-backdrop" onclick="if(event.target === this) closeCategoryEditModal()">
+        <div class="adm-modal">
+            <div class="adm-modal-head">
+                <h3>Edit Category & Photo</h3>
+                <button type="button" class="adm-modal-close" onclick="closeCategoryEditModal()">&times;</button>
+            </div>
+            <div class="adm-modal-body">
+                <form id="catEditForm" method="POST" enctype="multipart/form-data">
+                    @csrf
+                    @method('PUT')
+
+                    <x-admin.image-upload id="catEditImageInput" name="image_file" label="Upload New Category Photo" :current="asset('images/darjeeling.jpg')" />
+
+                    <div class="adm-grid-2">
+                        <div class="adm-field">
+                            <label class="adm-label">Title *</label>
+                            <input type="text" id="catEditTitle" name="title" required class="adm-input">
+                        </div>
+                        <div class="adm-field">
+                            <label class="adm-label">Slug</label>
+                            <input type="text" id="catEditSlug" name="slug" class="adm-input">
+                        </div>
+                    </div>
+
+                    <div class="adm-field">
+                        <label class="adm-label">Short Tagline</label>
+                        <input type="text" id="catEditShort" name="short" class="adm-input">
+                    </div>
+
+                    <div class="adm-field">
+                        <label class="adm-label">Description</label>
+                        <textarea id="catEditDesc" name="description" rows="3" class="adm-textarea"></textarea>
+                    </div>
+
+                    <div class="adm-field">
+                        <label class="adm-label">Display Order</label>
+                        <input type="number" id="catEditOrder" name="order" class="adm-input">
+                    </div>
+
+                    <div class="flex-between mt-4">
+                        <button type="button" class="btn btn-outline" onclick="closeCategoryEditModal()">Cancel</button>
+                        <button type="submit" class="btn btn-emerald">Update Category</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
 @endsection
+
+@push('scripts')
+<script>
+    function openCategoryEditModal(cat) {
+        const modal = document.getElementById('catEditModal');
+        const form = document.getElementById('catEditForm');
+        form.action = cat.action;
+        document.getElementById('catEditTitle').value = cat.title || '';
+        document.getElementById('catEditSlug').value = cat.slug || '';
+        document.getElementById('catEditShort').value = cat.short || '';
+        document.getElementById('catEditDesc').value = cat.description || '';
+        document.getElementById('catEditOrder').value = cat.order ?? 0;
+
+        const preview = modal.querySelector('[data-upload-preview]');
+        if (preview && cat.image_url) preview.src = cat.image_url;
+
+        modal.classList.add('is-open');
+    }
+
+    function closeCategoryEditModal() {
+        document.getElementById('catEditModal')?.classList.remove('is-open');
+    }
+</script>
+@endpush

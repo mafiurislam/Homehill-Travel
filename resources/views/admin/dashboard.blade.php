@@ -2,121 +2,255 @@
 
 @section('title', 'Admin Dashboard')
 @section('page_title', 'Dashboard Overview')
+@section('page_subtitle', 'Customize every page, banner, logo, image & tour package from one colorful studio')
 
 @section('content')
 
-    <!-- Metrics Cards -->
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-5 mb-8">
-        
-        <div class="rounded-3xl bg-white p-6 shadow-soft border border-border">
-            <span class="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Total Inquiries</span>
-            <div class="text-3xl font-extrabold text-foreground mt-2">{{ $stats['inquiries'] }}</div>
-            <div class="mt-2 text-xs text-emerald-600 font-semibold flex items-center gap-1">
-                <span>{{ $stats['new_inquiries'] }} pending reply</span>
+    <!-- Vibrant Welcome Hero Banner -->
+    <div class="adm-hero-banner">
+        <div class="adm-hero-inner">
+            <div>
+                <span class="adm-badge" style="background:rgba(255,255,255,0.2);color:#fff;margin-bottom:10px">
+                    Welcome back, {{ Auth::user()->name ?? 'Admin' }}
+                </span>
+                <h2 class="adm-hero-title">Full Website CMS & Control Center</h2>
+                <p class="adm-hero-sub">
+                    Select any page from the left slider menu to edit sections, upload banners, change logos, update phone/WhatsApp numbers, or manage tour packages — works smoothly on both mobile and desktop.
+                </p>
+            </div>
+            <div class="adm-hero-actions">
+                <a href="{{ route('admin.pages.home') }}" class="btn btn-white">
+                    <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                    <span>Edit Home Page</span>
+                </a>
+                <a href="{{ route('admin.packages.create') }}" class="btn btn-emerald">
+                    <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" d="M12 4v16m8-8H4"/></svg>
+                    <span>Add Package</span>
+                </a>
             </div>
         </div>
-
-        <div class="rounded-3xl bg-white p-6 shadow-soft border border-border">
-            <span class="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Tour Packages</span>
-            <div class="text-3xl font-extrabold text-foreground mt-2">{{ $stats['packages'] }}</div>
-            <div class="mt-2 text-xs text-muted-foreground">Active in catalog</div>
-        </div>
-
-        <div class="rounded-3xl bg-white p-6 shadow-soft border border-border">
-            <span class="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Categories</span>
-            <div class="text-3xl font-extrabold text-foreground mt-2">{{ $stats['categories'] }}</div>
-            <div class="mt-2 text-xs text-muted-foreground">Destinations covered</div>
-        </div>
-
-        <div class="rounded-3xl bg-white p-6 shadow-soft border border-border">
-            <span class="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Testimonials</span>
-            <div class="text-3xl font-extrabold text-foreground mt-2">{{ $stats['testimonials'] }}</div>
-            <div class="mt-2 text-xs text-muted-foreground">Customer reviews</div>
-        </div>
-
     </div>
 
-    <!-- Quick Action Shortcuts -->
-    <div class="flex flex-wrap items-center gap-3 mb-8">
-        <a href="{{ route('admin.packages.create') }}" class="inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-xs font-semibold text-white shadow-soft hover:bg-primary-light transition-all">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
-            <span>Add New Tour Package</span>
+    <!-- 6 Colorful Gradient KPI Stat Cards -->
+    <div class="adm-stats-grid">
+        <a href="{{ route('admin.inquiries') }}" class="adm-stat-card grad-rose">
+            <div class="adm-stat-top">
+                <span class="adm-stat-label">Inquiries</span>
+                <span class="adm-stat-icon">
+                    <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"/></svg>
+                </span>
+            </div>
+            <div>
+                <div class="adm-stat-num">{{ $stats['inquiries'] }}</div>
+                <div class="adm-stat-sub">{{ $stats['new_inquiries'] }} pending reply</div>
+            </div>
         </a>
 
-        <a href="{{ route('admin.inquiries') }}" class="inline-flex items-center gap-2 rounded-full bg-white border border-border px-5 py-2.5 text-xs font-semibold text-foreground hover:border-primary transition-all">
-            <span>View All Inquiries</span>
+        <a href="{{ route('admin.packages.index') }}" class="adm-stat-card grad-indigo">
+            <div class="adm-stat-top">
+                <span class="adm-stat-label">Tour Packages</span>
+                <span class="adm-stat-icon">
+                    <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+                </span>
+            </div>
+            <div>
+                <div class="adm-stat-num">{{ $stats['packages'] }}</div>
+                <div class="adm-stat-sub">Active tours</div>
+            </div>
         </a>
 
-        <a href="{{ route('admin.categories.index') }}" class="inline-flex items-center gap-2 rounded-full bg-white border border-border px-5 py-2.5 text-xs font-semibold text-foreground hover:border-primary transition-all">
-            <span>Manage Categories</span>
+        <a href="{{ route('admin.categories.index') }}" class="adm-stat-card grad-emerald">
+            <div class="adm-stat-top">
+                <span class="adm-stat-label">Categories</span>
+                <span class="adm-stat-icon">
+                    <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/></svg>
+                </span>
+            </div>
+            <div>
+                <div class="adm-stat-num">{{ $stats['categories'] }}</div>
+                <div class="adm-stat-sub">Destinations</div>
+            </div>
+        </a>
+
+        <a href="{{ route('admin.gallery.index') }}" class="adm-stat-card grad-sky">
+            <div class="adm-stat-top">
+                <span class="adm-stat-label">Gallery</span>
+                <span class="adm-stat-icon">
+                    <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                </span>
+            </div>
+            <div>
+                <div class="adm-stat-num">{{ $stats['gallery'] }}</div>
+                <div class="adm-stat-sub">Uploaded photos</div>
+            </div>
+        </a>
+
+        <a href="{{ route('admin.testimonials.index') }}" class="adm-stat-card grad-amber">
+            <div class="adm-stat-top">
+                <span class="adm-stat-label">Reviews</span>
+                <span class="adm-stat-icon">
+                    <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"/></svg>
+                </span>
+            </div>
+            <div>
+                <div class="adm-stat-num">{{ $stats['testimonials'] }}</div>
+                <div class="adm-stat-sub">Testimonials</div>
+            </div>
+        </a>
+
+        <a href="{{ route('admin.pages.global') }}" class="adm-stat-card grad-violet">
+            <div class="adm-stat-top">
+                <span class="adm-stat-label">Pages</span>
+                <span class="adm-stat-icon">
+                    <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 5a1 1 0 011-1h14a1 1 0 011 1v2a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM4 13a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H5a1 1 0 01-1-1v-6zM16 13a1 1 0 011-1h2a1 1 0 011 1v6a1 1 0 01-1 1h-2a1 1 0 01-1-1v-6z"/></svg>
+                </span>
+            </div>
+            <div>
+                <div class="adm-stat-num">9</div>
+                <div class="adm-stat-sub">Editable pages</div>
+            </div>
         </a>
     </div>
 
-    <!-- Recent Inquiries Table -->
-    <div class="rounded-3xl bg-white p-6 shadow-soft border border-border">
-        <div class="flex items-center justify-between pb-4 mb-4 border-b border-border">
-            <h3 class="text-base font-bold text-foreground">Recent Customer Inquiries</h3>
-            <a href="{{ route('admin.inquiries') }}" class="text-xs font-semibold text-primary hover:underline">View All</a>
+    <!-- Quick Page-by-Page Customizer Grid -->
+    <div class="adm-section-card">
+        <div class="adm-section-header accent-indigo">
+            <div class="adm-section-title-wrap">
+                <span class="adm-nav-ico ico-indigo">
+                    <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                </span>
+                <div>
+                    <h3 class="adm-section-title">Quick Page & Section Customizer</h3>
+                    <p class="adm-section-desc">Tap any page below to directly edit text, sections & upload images</p>
+                </div>
+            </div>
+        </div>
+        <div class="adm-section-body">
+            <div class="adm-pages-grid">
+                <a href="{{ route('admin.pages.global') }}" class="adm-page-tile">
+                    <span class="adm-nav-ico ico-amber"><svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/></svg></span>
+                    <div class="adm-page-tile-title">Header, Logo & Footer</div>
+                    <div class="adm-page-tile-sub">Logo upload, phone, WhatsApp, email & social links</div>
+                </a>
+
+                <a href="{{ route('admin.pages.home') }}" class="adm-page-tile">
+                    <span class="adm-nav-ico ico-emerald"><svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg></span>
+                    <div class="adm-page-tile-title">Home Page</div>
+                    <div class="adm-page-tile-sub">Hero banners, stats, travel styles, 4 steps & CTA</div>
+                </a>
+
+                <a href="{{ route('admin.pages.about') }}" class="adm-page-tile">
+                    <span class="adm-nav-ico ico-sky"><svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></span>
+                    <div class="adm-page-tile-title">About Us Page</div>
+                    <div class="adm-page-tile-sub">Banner, team photo, story, mission, vision & values</div>
+                </a>
+
+                <a href="{{ route('admin.pages.services') }}" class="adm-page-tile">
+                    <span class="adm-nav-ico ico-violet"><svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg></span>
+                    <div class="adm-page-tile-title">Services Page</div>
+                    <div class="adm-page-tile-sub">Hero banner, 6 service cards & destination header</div>
+                </a>
+
+                <a href="{{ route('admin.pages.packages-page') }}" class="adm-page-tile">
+                    <span class="adm-nav-ico ico-orange"><svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg></span>
+                    <div class="adm-page-tile-title">Tour Packages Page</div>
+                    <div class="adm-page-tile-sub">Page banner, headings & custom itinerary CTA</div>
+                </a>
+
+                <a href="{{ route('admin.pages.gallery-page') }}" class="adm-page-tile">
+                    <span class="adm-nav-ico ico-pink"><svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg></span>
+                    <div class="adm-page-tile-title">Gallery Page</div>
+                    <div class="adm-page-tile-sub">Hero banner & direct gallery photo uploads</div>
+                </a>
+
+                <a href="{{ route('admin.pages.contact') }}" class="adm-page-tile">
+                    <span class="adm-nav-ico ico-teal"><svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg></span>
+                    <div class="adm-page-tile-title">Contact Us Page</div>
+                    <div class="adm-page-tile-sub">Banner, contact cards, forms & Google map</div>
+                </a>
+
+                <a href="{{ route('admin.pages.legal') }}" class="adm-page-tile">
+                    <span class="adm-nav-ico ico-indigo"><svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg></span>
+                    <div class="adm-page-tile-title">Terms & Privacy</div>
+                    <div class="adm-page-tile-sub">Edit Terms & Conditions and Privacy Policy</div>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Customer Inquiries -->
+    <div class="adm-section-card">
+        <div class="adm-section-header accent-emerald">
+            <div class="adm-section-title-wrap">
+                <span class="adm-nav-ico ico-emerald">
+                    <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
+                </span>
+                <div>
+                    <h3 class="adm-section-title">Recent Customer Inquiries</h3>
+                    <p class="adm-section-desc">Live leads submitted from booking drawer & contact forms</p>
+                </div>
+            </div>
+            <a href="{{ route('admin.inquiries') }}" class="btn btn-sm btn-primary">View All</a>
         </div>
 
-        @if($recentInquiries->isEmpty())
-            <p class="text-xs text-muted-foreground py-8 text-center">No inquiries received yet. Submissions from the website will appear here in real-time.</p>
-        @else
-            <div class="overflow-x-auto">
-                <table class="w-full text-left text-xs">
-                    <thead>
-                        <tr class="text-muted-foreground border-b border-border">
-                            <th class="pb-3 font-semibold">Customer</th>
-                            <th class="pb-3 font-semibold">Contact</th>
-                            <th class="pb-3 font-semibold">Type</th>
-                            <th class="pb-3 font-semibold">Destination / Package</th>
-                            <th class="pb-3 font-semibold">Date</th>
-                            <th class="pb-3 font-semibold">Status</th>
-                            <th class="pb-3 font-semibold text-right">Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-border">
-                        @foreach($recentInquiries as $inq)
+        <div class="adm-section-body">
+            @if($recentInquiries->isEmpty())
+                <div style="text-align:center;padding:36px 16px;color:#64748b;font-size:13.5px">
+                    No customer inquiries received yet. Website submissions will appear here automatically.
+                </div>
+            @else
+                <div class="adm-table-wrap">
+                    <table class="adm-table">
+                        <thead>
                             <tr>
-                                <td class="py-3 font-semibold text-foreground">{{ $inq->full_name }}</td>
-                                <td class="py-3">
-                                    <a href="tel:{{ $inq->contact_number }}" class="text-primary hover:underline font-medium">{{ $inq->contact_number }}</a>
-                                    @if($inq->email)
-                                        <span class="block text-[11px] text-muted-foreground">{{ $inq->email }}</span>
-                                    @endif
-                                </td>
-                                <td class="py-3">
-                                    <span class="capitalize px-2.5 py-1 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-800">
-                                        {{ str_replace('_', ' ', $inq->type) }}
-                                    </span>
-                                </td>
-                                <td class="py-3 text-muted-foreground">
-                                    {{ $inq->package_name ?? $inq->destination ?? 'General' }}
-                                </td>
-                                <td class="py-3 text-muted-foreground whitespace-nowrap">
-                                    {{ $inq->created_at->format('M d, Y h:i A') }}
-                                </td>
-                                <td class="py-3">
-                                    <form method="POST" action="{{ route('admin.inquiries.status', $inq->id) }}" class="inline">
-                                        @csrf
-                                        <select name="status" onchange="this.form.submit()" class="text-[11px] rounded-lg border border-border px-2 py-1 bg-white font-medium focus:outline-none">
-                                            <option value="new" {{ $inq->status === 'new' ? 'selected' : '' }}>New</option>
-                                            <option value="contacted" {{ $inq->status === 'contacted' ? 'selected' : '' }}>Contacted</option>
-                                            <option value="completed" {{ $inq->status === 'completed' ? 'selected' : '' }}>Completed</option>
-                                        </select>
-                                    </form>
-                                </td>
-                                <td class="py-3 text-right">
-                                    <a href="https://wa.me/91{{ preg_replace('/[^0-9]/', '', $inq->contact_number) }}" target="_blank" class="inline-flex items-center justify-center h-7 w-7 rounded-lg bg-emerald-50 text-emerald-700 hover:bg-emerald-100" title="WhatsApp Customer">
-                                        <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M12.031 2C6.495 2 2 6.495 2 12.031c0 1.968.568 3.805 1.554 5.358L2 22l4.773-1.523A9.974 9.974 0 0012.031 22C17.568 22 22 17.505 22 12.031 22 6.495 17.568 2 12.031 2zm5.79 14.394c-.24.673-1.397 1.285-1.928 1.365-.497.075-1.144.108-3.411-.83-2.902-1.201-4.757-4.148-4.901-4.341-.143-.193-1.168-1.553-1.168-2.96 0-1.408.736-2.099.997-2.387.261-.287.57-.359.761-.359.19 0 .381.002.548.01.177.009.414-.067.648.495.24.575.814 1.986.885 2.13.072.143.12.311.024.498-.096.186-.144.3-.287.467-.144.167-.302.373-.432.5-.144.144-.294.3-.127.587.167.287.742 1.226 1.593 1.984 1.096.976 2.02 1.278 2.308 1.422.287.144.455.12.623-.072.167-.193.717-.837.909-1.125.19-.287.382-.24.644-.144.263.096 1.666.786 1.953.93.287.144.478.215.548.334.072.12.072.694-.168 1.367z"/></svg>
-                                    </a>
-                                </td>
+                                <th>Customer</th>
+                                <th>Contact</th>
+                                <th>Type</th>
+                                <th>Package / Destination</th>
+                                <th>Date</th>
+                                <th>Status</th>
+                                <th style="text-align:right">Quick Action</th>
                             </tr>
-                        @endforeach
-                    </tbody>
-                </table>
-            </div>
-        @endif
+                        </thead>
+                        <tbody>
+                            @foreach($recentInquiries as $inq)
+                                <tr>
+                                    <td class="font-bold">{{ $inq->full_name }}</td>
+                                    <td>
+                                        <a href="tel:{{ $inq->contact_number }}" style="color:#4f46e5;font-weight:700">{{ $inq->contact_number }}</a>
+                                        @if($inq->email)
+                                            <div class="text-xs text-muted">{{ $inq->email }}</div>
+                                        @endif
+                                    </td>
+                                    <td>
+                                        <span class="adm-badge {{ $inq->type === 'booking' ? 'badge-indigo' : ($inq->type === 'contact' ? 'badge-sky' : 'badge-amber') }}">
+                                            {{ ucwords(str_replace('_', ' ', $inq->type)) }}
+                                        </span>
+                                    </td>
+                                    <td>{{ $inq->package_name ?? $inq->destination ?? 'General Inquiry' }}</td>
+                                    <td class="text-xs text-muted" style="white-space:nowrap">{{ $inq->created_at->format('M d, Y h:i A') }}</td>
+                                    <td>
+                                        <form method="POST" action="{{ route('admin.inquiries.status', $inq->id) }}">
+                                            @csrf
+                                            <select name="status" onchange="this.form.submit()" class="adm-select" style="min-height:34px;padding:4px 10px;font-size:12px;width:auto">
+                                                <option value="new" {{ $inq->status === 'new' ? 'selected' : '' }}>New</option>
+                                                <option value="contacted" {{ $inq->status === 'contacted' ? 'selected' : '' }}>Contacted</option>
+                                                <option value="completed" {{ $inq->status === 'completed' ? 'selected' : '' }}>Completed</option>
+                                            </select>
+                                        </form>
+                                    </td>
+                                    <td style="text-align:right">
+                                        <a href="https://wa.me/91{{ preg_replace('/[^0-9]/', '', $inq->contact_number) }}" target="_blank" class="btn btn-sm btn-whatsapp">
+                                            WhatsApp
+                                        </a>
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            @endif
+        </div>
     </div>
 
 @endsection

@@ -2,8 +2,9 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
 use App\Models\Inquiry;
+use App\Services\SiteContent;
+use Illuminate\Http\Request;
 
 class InquiryController extends Controller
 {
@@ -34,26 +35,29 @@ class InquiryController extends Controller
             'status' => 'new',
         ]);
 
+        $waNumber = preg_replace('/[^0-9]/', '', (string) SiteContent::get('whatsapp', '919088877795'));
+        $siteName = (string) SiteContent::get('site_name', 'Hills Home Travels');
+
         // Prefilled WhatsApp link for seamless client handover
-        $waMessage = "Hello Hills Home Travels!%0A"
-            . "I would like to enquire about: " . urlencode($inquiry->package_name ?? $inquiry->destination ?? 'Tour Package') . "%0A"
-            . "Name: " . urlencode($inquiry->full_name) . "%0A"
-            . "Phone: " . urlencode($inquiry->contact_number) . "%0A";
-            
+        $waMessage = 'Hello '.urlencode($siteName).'!%0A'
+            .'I would like to enquire about: '.urlencode($inquiry->package_name ?? $inquiry->destination ?? 'Tour Package').'%0A'
+            .'Name: '.urlencode($inquiry->full_name).'%0A'
+            .'Phone: '.urlencode($inquiry->contact_number).'%0A';
+
         if ($inquiry->destination) {
-            $waMessage .= "Destination: " . urlencode($inquiry->destination) . "%0A";
+            $waMessage .= 'Destination: '.urlencode($inquiry->destination).'%0A';
         }
         if ($inquiry->from_location) {
-            $waMessage .= "Departure: " . urlencode($inquiry->from_location) . "%0A";
+            $waMessage .= 'Departure: '.urlencode($inquiry->from_location).'%0A';
         }
         if ($inquiry->members) {
-            $waMessage .= "Travelers: " . urlencode($inquiry->members) . "%0A";
+            $waMessage .= 'Travelers: '.urlencode($inquiry->members).'%0A';
         }
         if ($inquiry->message) {
-            $waMessage .= "Note: " . urlencode($inquiry->message);
+            $waMessage .= 'Note: '.urlencode($inquiry->message);
         }
 
-        $whatsappUrl = "https://wa.me/919088877795?text=" . $waMessage;
+        $whatsappUrl = 'https://wa.me/'.$waNumber.'?text='.$waMessage;
 
         if ($request->wantsJson() || $request->ajax()) {
             return response()->json([

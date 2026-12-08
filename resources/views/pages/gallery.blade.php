@@ -1,29 +1,29 @@
 @extends('layouts.app')
 
-@section('title', 'Travel Gallery — Hills Home Travels')
+@section('title', ($site['gallery_hero_title'] ?? 'Travel Gallery') . ' — ' . ($site['site_name'] ?? 'Hills Home Travels'))
 
 @section('content')
 
     <!-- Hero Banner with Breadcrumbs -->
     <section class="relative pt-32 pb-20 overflow-hidden">
         <div class="absolute inset-0">
-            <img src="{{ asset('images/bhutan.jpg') }}" alt="Travel Gallery" class="h-full w-full object-cover">
+            <img src="{{ \App\Services\SiteContent::imageUrl('gallery_hero_image', 'images/bhutan.jpg') }}" alt="{{ $site['gallery_hero_title'] }}" class="h-full w-full object-cover">
             <div class="absolute inset-0 bg-gradient-to-b from-black/70 via-black/55 to-black/80"></div>
         </div>
 
         <div class="relative z-10 container-px mx-auto max-w-7xl text-center">
             <nav class="flex items-center justify-center gap-2 text-sm text-white/70 mb-4">
-                <a href="{{ route('home') }}" class="hover:text-white transition-colors">Home</a>
+                <a href="{{ route('home') }}" class="hover:text-white transition-colors">{{ $site['nav_home'] ?? 'Home' }}</a>
                 <span>&gt;</span>
-                <span class="text-white font-medium">Gallery</span>
+                <span class="text-white font-medium">{{ $site['nav_gallery'] ?? 'Gallery' }}</span>
             </nav>
 
             <h1 class="text-4xl sm:text-5xl lg:text-6xl font-bold text-white leading-tight">
-                Travel Gallery
+                {{ $site['gallery_hero_title'] }}
             </h1>
 
             <p class="mt-4 max-w-2xl mx-auto text-base sm:text-lg text-white/85 leading-relaxed">
-                A glimpse of the breathtaking moments our travellers have lived.
+                {{ $site['gallery_hero_subtitle'] }}
             </p>
         </div>
     </section>
@@ -31,7 +31,6 @@
     <!-- Gallery Categories and Grid -->
     <section class="section-py container-px mx-auto max-w-7xl">
         
-        <!-- Category Filter Tabs -->
         <div class="flex flex-wrap justify-center gap-2 sm:gap-3 mb-12">
             @foreach($categories as $cat)
                 <a href="{{ route('gallery', ['category' => $cat['key']]) }}" 
@@ -41,7 +40,6 @@
             @endforeach
         </div>
 
-        <!-- Masonry Grid of Images -->
         <div class="columns-1 sm:columns-2 lg:columns-3 gap-6 space-y-6">
             @foreach($images as $img)
                 <div class="break-inside-avoid relative rounded-3xl overflow-hidden shadow-soft hover:shadow-float transition-all duration-300 group cursor-pointer"

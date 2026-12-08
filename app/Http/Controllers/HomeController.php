@@ -2,21 +2,24 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
 use App\Models\Category;
-use App\Models\TourPackage;
-use App\Models\Testimonial;
 use App\Models\GalleryImage;
+use App\Models\Testimonial;
+use App\Models\TourPackage;
+use App\Services\SiteContent;
+use Illuminate\Http\Request;
+use Illuminate\View\View;
 
 class HomeController extends Controller
 {
-    public function index()
+    public function index(): View
     {
+        $site = SiteContent::all();
+
         $categories = Category::whereNotIn('slug', ['group-tour', 'customised-tour', 'corporate-tour', 'excursion'])
             ->orderBy('order')
             ->get();
-        
-        // Exact 6 featured packages matching reference image
+
         $priorityNames = [
             'Spiti Valley',
             'Magical Kashmir',
@@ -25,121 +28,59 @@ class HomeController extends Controller
             'Kashmir & Vaishno Devi',
             'Kashmir & Amritsar',
         ];
-        $featuredPackages = TourPackage::whereIn('name', $priorityNames)
-            ->get()
-            ->sortBy(function($pkg) use ($priorityNames) {
-                return array_search($pkg->name, $priorityNames);
-            })
-            ->values();
-            
+        $featuredPackages = TourPackage::where('featured', true)
+            ->orderByDesc('updated_at')
+            ->take(6)
+            ->get();
+
         if ($featuredPackages->count() < 6) {
-            $other = TourPackage::where('featured', true)->whereNotIn('name', $priorityNames)->take(6 - $featuredPackages->count())->get();
-            $featuredPackages = $featuredPackages->merge($other);
+            $priorityPackages = TourPackage::whereIn('name', $priorityNames)
+                ->whereNotIn('id', $featuredPackages->pluck('id'))
+                ->get()
+                ->sortBy(static fn ($pkg) => array_search($pkg->name, $priorityNames, true))
+                ->values();
+            $featuredPackages = $featuredPackages->merge($priorityPackages)->take(6);
+        }
+
+        if ($featuredPackages->count() < 6) {
+            $fallback = TourPackage::whereNotIn('id', $featuredPackages->pluck('id'))
+                ->latest()
+                ->take(6 - $featuredPackages->count())
+                ->get();
+            $featuredPackages = $featuredPackages->merge($fallback);
         }
 
         $testimonials = Testimonial::all();
         $galleryImages = GalleryImage::orderBy('order')->get();
+        $heroSlides = array_map(
+            static fn (string $path): string => str_starts_with($path, 'http') ? $path : asset($path),
+            SiteContent::heroSlides()
+        );
 
-        $stats = [
-            ['value' => '15k+', 'label' => 'Happy travellers'],
-            ['value' => '120+', 'label' => 'Curated itineraries'],
-            ['value' => '14+ yrs', 'label' => 'Travel experience'],
-            ['value' => '4.9', 'label' => 'Average rating', 'star' => true],
-        ];
+        $travelStyles = [];
+        $icons = ['users', 'sliders', 'briefcase', 'compass'];
+        for ($i = 1; $i <= 4; $i++) {
+            $imgPath = (string) ($site["home_style_{$i}_image"] ?? 'images/groupTour.jpg');
+            $highlightsRaw = (string) ($site["home_style_{$i}_highlights"] ?? '');
+            $highlights = array_values(array_filter(array_map('trim', preg_split('/\R/', $highlightsRaw) ?: [])));
+            $slug = (string) ($site["home_style_{$i}_slug"] ?? 'group-tour');
 
-        $travelStyles = [
-            [
-                'title' => 'Group Tour',
-                'description' => 'Join organized group departures with planned itineraries and shared memories.',
-                'image' => asset('images/groupTour.jpg'),
-                'url' => route('packages.category', 'group-tour'),
-                'icon' => 'users',
-                'badge' => 'Group Departures',
-                'highlights' => ['Planned itineraries & tour leader', 'Shared experiences & memories'],
-            ],
-            [
-                'title' => 'Customised Tour',
-                'description' => 'Fully personalized travel packages tailored to your destination, budget and travel style.',
-                'image' => asset('images/customisedTour.jpg'),
-                'url' => route('packages.category', 'customised-tour'),
-                'icon' => 'sliders',
-                'badge' => '100% Tailored',
-                'highlights' => ['Custom itinerary & hotels', 'Private cab & personal pace'],
-            ],
-            [
-                'title' => 'Corporate Tour',
-                'description' => 'Professional travel solutions for companies, team outings and business retreats.',
-                'image' => asset('images/corporateTour.jpg'),
-                'url' => route('packages.category', 'corporate-tour'),
-                'icon' => 'briefcase',
-                'badge' => 'Corporate & MICE',
-                'highlights' => ['Team building & conferences', 'End-to-end event logistics'],
-            ],
-            [
-                'title' => 'Excursion',
-                'description' => 'Short trips, day tours, educational tours and quick refreshing getaways.',
-                'image' => asset('images/excursion.jpg'),
-                'url' => route('packages.category', 'excursion'),
-                'icon' => 'compass',
-                'badge' => 'Day Trips & Short Tours',
-                'highlights' => ['Sightseeing & local exploration', 'Educational & picnic getaways'],
-            ],
-        ];
+            $travelStyles[] = [
+                'title' => $site["home_style_{$i}_title"] ?? '',
+                'description' => $site["home_style_{$i}_desc"] ?? '',
+                'image' => str_starts_with($imgPath, 'http') ? $imgPath : asset($imgPath),
+                'url' => route('packages.category', $slug),
+                'icon' => $icons[$i - 1],
+                'badge' => $site["home_style_{$i}_badge"] ?? '',
+                'highlights' => $highlights,
+            ];
+        }
 
         $steps = [
-            [
-                'step' => '01',
-                'title' => 'Send Your Query',
-                'desc' => 'Share your travel dream through our quick inquiry form or WhatsApp.',
-            ],
-            [
-                'step' => '02',
-                'title' => 'Choose Your Destination',
-                'desc' => 'Explore handpicked itineraries and pick what excites you most.',
-            ],
-            [
-                'step' => '03',
-                'title' => 'Customise Your Package',
-                'desc' => 'Fine-tune the itinerary, hotels and transport to fit your preferences.',
-            ],
-            [
-                'step' => '04',
-                'title' => 'Enjoy Your Journey',
-                'desc' => 'Pack your bags and have a worry-free, memorable vacation.',
-            ],
-        ];
-
-        $whyChooseUs = [
-            [
-                'title' => 'Experienced Travel Team',
-                'desc' => 'Years of expertise crafting memorable journeys across India and beyond.',
-                'icon' => 'award',
-            ],
-            [
-                'title' => 'Customized Travel Plans',
-                'desc' => 'Every itinerary tailored to your pace, interests and budget.',
-                'icon' => 'sliders',
-            ],
-            [
-                'title' => 'Affordable Packages',
-                'desc' => 'Transparent pricing with no hidden costs — real value for money.',
-                'icon' => 'tag',
-            ],
-            [
-                'title' => 'Trusted Hotel Partners',
-                'desc' => 'Handpicked verified hotels and homestays for comfort and hygiene.',
-                'icon' => 'hotel',
-            ],
-            [
-                'title' => '24/7 Travel Assistance',
-                'desc' => 'Dedicated trip manager supporting you before, during and after.',
-                'icon' => 'phone-call',
-            ],
-            [
-                'title' => 'Safe & Comfortable Journey',
-                'desc' => 'Experienced verified drivers and sanitized well-maintained cabs.',
-                'icon' => 'shield-check',
-            ],
+            ['step' => '01', 'title' => $site['home_step_1_title'], 'desc' => $site['home_step_1_desc']],
+            ['step' => '02', 'title' => $site['home_step_2_title'], 'desc' => $site['home_step_2_desc']],
+            ['step' => '03', 'title' => $site['home_step_3_title'], 'desc' => $site['home_step_3_desc']],
+            ['step' => '04', 'title' => $site['home_step_4_title'], 'desc' => $site['home_step_4_desc']],
         ];
 
         return view('pages.home', compact(
@@ -147,63 +88,56 @@ class HomeController extends Controller
             'featuredPackages',
             'testimonials',
             'galleryImages',
-            'stats',
+            'heroSlides',
             'travelStyles',
-            'steps',
-            'whyChooseUs'
+            'steps'
         ));
     }
 
-    public function about()
+    public function about(): View
     {
-        $stats = [
-            ['value' => '15k+', 'label' => 'Happy Travellers'],
-            ['value' => '120+', 'label' => 'Curated Itineraries'],
-            ['value' => '14+ yrs', 'label' => 'Travel Experience'],
-            ['value' => '4.9 / 5', 'label' => 'Customer Rating'],
-        ];
-
-        return view('pages.about', compact('stats'));
+        return view('pages.about');
     }
 
-    public function services()
+    public function services(): View
     {
+        $site = SiteContent::all();
         $categories = Category::orderBy('order')->get();
 
         $servicesList = [
             [
-                'title' => 'Group Tour',
-                'desc' => 'Organized group tours with planned itineraries and comfortable travel arrangements for memorable shared journeys.',
+                'title' => $site['services_item_1_title'],
+                'desc' => $site['services_item_1_desc'],
                 'url' => route('group-tours'),
                 'icon' => 'users',
             ],
             [
-                'title' => 'Customised Tour',
-                'desc' => 'Fully customizable travel packages tailored to your destination, budget, duration and personal preferences.',
+                'title' => $site['services_item_2_title'],
+                'desc' => $site['services_item_2_desc'],
                 'url' => route('packages.index'),
                 'icon' => 'sliders',
             ],
             [
-                'title' => 'Corporate Tour',
-                'desc' => 'Professional corporate travel solutions for companies, employees, meetings and team trips.',
+                'title' => $site['services_item_3_title'],
+                'desc' => $site['services_item_3_desc'],
                 'url' => route('corporate-tours'),
                 'icon' => 'briefcase',
             ],
             [
-                'title' => 'Excursion',
-                'desc' => 'Well-planned excursions and short-distance travel experiences for quick, refreshing getaways.',
+                'title' => $site['services_item_4_title'],
+                'desc' => $site['services_item_4_desc'],
                 'url' => route('excursions'),
                 'icon' => 'compass',
             ],
             [
-                'title' => 'Hotel Booking',
-                'desc' => 'Easy and reliable hotel booking assistance for different destinations and budgets, handpicked for comfort.',
+                'title' => $site['services_item_5_title'],
+                'desc' => $site['services_item_5_desc'],
                 'url' => route('contact'),
                 'icon' => 'hotel',
             ],
             [
-                'title' => 'Car Booking',
-                'desc' => 'Comfortable private cars, rental vehicles, airport transfers and local transportation at fair rates.',
+                'title' => $site['services_item_6_title'],
+                'desc' => $site['services_item_6_desc'],
                 'url' => route('contact'),
                 'icon' => 'car',
             ],
@@ -212,7 +146,7 @@ class HomeController extends Controller
         return view('pages.services', compact('categories', 'servicesList'));
     }
 
-    public function groupTours()
+    public function groupTours(): View
     {
         $packages = TourPackage::where('type', 'group')
             ->orWhere('featured', true)
@@ -222,7 +156,7 @@ class HomeController extends Controller
         return view('pages.group-tours', compact('packages'));
     }
 
-    public function corporateTours()
+    public function corporateTours(): View
     {
         $packages = TourPackage::where('type', 'corporate')
             ->orWhere('popular', true)
@@ -232,7 +166,7 @@ class HomeController extends Controller
         return view('pages.corporate-tours', compact('packages'));
     }
 
-    public function excursions()
+    public function excursions(): View
     {
         $packages = TourPackage::where('type', 'excursion')
             ->orWhere('duration', 'like', '%1D%')
@@ -247,7 +181,7 @@ class HomeController extends Controller
         return view('pages.excursions', compact('packages'));
     }
 
-    public function gallery(Request $request)
+    public function gallery(Request $request): View
     {
         $category = $request->query('category', 'all');
 
@@ -269,18 +203,22 @@ class HomeController extends Controller
         return view('pages.gallery', compact('images', 'categories', 'category'));
     }
 
-    public function contact()
+    public function contact(): View
     {
         return view('pages.contact');
     }
 
-    public function terms()
+    public function terms(): View
     {
-        return view('pages.terms');
+        $sections = SiteContent::parseLegalSections((string) SiteContent::get('terms_content', ''));
+
+        return view('pages.terms', compact('sections'));
     }
 
-    public function privacy()
+    public function privacy(): View
     {
-        return view('pages.privacy');
+        $sections = SiteContent::parseLegalSections((string) SiteContent::get('privacy_content', ''));
+
+        return view('pages.privacy', compact('sections'));
     }
 }

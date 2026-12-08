@@ -55,11 +55,12 @@ class HillsHomeSeeder extends Seeder
 
     public function run(): void
     {
-        // 1. Admin user
+        // 1. Admin user (Login ID: admin12345 / Password: admin123)
         User::updateOrCreate(
             ['email' => 'admin@hillshome.com'],
             [
                 'name' => 'Hills Home Admin',
+                'username' => 'admin12345',
                 'password' => Hash::make('admin123'),
                 'email_verified_at' => now(),
             ]

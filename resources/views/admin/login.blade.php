@@ -1,67 +1,102 @@
+@php
+    $adminLogo = \App\Services\SiteContent::imageUrl('site_logo', 'images/logo.png');
+    $brandName = $site['site_name'] ?? 'Hills Home Travels';
+@endphp
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin Login — Hills Home Travels</title>
-    <link rel="icon" type="image/png" href="{{ asset('images/logo.png') }}">
-    <link rel="stylesheet" href="{{ asset('css/app.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/custom.css') }}">
+    <title>Admin Login — {{ $brandName }}</title>
+    <link rel="icon" type="image/png" href="{{ $adminLogo }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ asset('css/admin-dashboard.css') }}">
 </head>
-<body class="min-h-screen bg-[#08281d] flex items-center justify-center p-4">
+<body class="adm-login-body">
 
-    <div class="w-full max-w-md bg-white rounded-3xl p-8 shadow-2xl border border-emerald-900/20">
-        <div class="text-center mb-8">
-            <a href="{{ route('home') }}" class="inline-block mb-3">
-                <img src="{{ asset('images/logo.png') }}" alt="Hills Home" class="h-14 w-auto mx-auto object-contain">
+    <div class="adm-login-card">
+        <div style="text-align:center;margin-bottom:26px">
+            <a href="{{ route('home') }}" class="adm-login-logo-wrap">
+                <img src="{{ $adminLogo }}" alt="{{ $brandName }}">
             </a>
-            <h1 class="text-2xl font-bold text-foreground">Sign In to Dashboard</h1>
-            <p class="text-xs text-muted-foreground mt-1">Manage tour packages, customer inquiries and content</p>
+            <span class="adm-badge badge-indigo" style="margin-bottom:10px">Admin CMS Studio</span>
+            <h1 style="margin:6px 0 4px;font-size:24px;font-weight:800;color:#0f172a">Welcome Back</h1>
+            <p class="text-xs text-muted" style="margin:0">Sign in to customize pages, upload images & manage tours</p>
         </div>
 
-        @if($errors->any())
-            <div class="mb-5 p-3.5 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700">
-                {{ $errors->first() }}
+        @if(session('success'))
+            <div class="adm-alert adm-alert-success" style="margin-bottom:16px">
+                <span>{{ session('success') }}</span>
             </div>
         @endif
 
-        <form method="POST" action="{{ route('login.post') }}" class="space-y-4">
+        @if($errors->any())
+            <div class="adm-alert adm-alert-error" style="margin-bottom:16px">
+                <span>{{ $errors->first() }}</span>
+            </div>
+        @endif
+
+        <form method="POST" action="{{ route('login.post') }}">
             @csrf
 
-            <div>
-                <label class="block text-xs font-semibold text-foreground uppercase tracking-wider mb-1">Email Address</label>
-                <input type="email" name="email" value="{{ old('email', 'admin@hillshome.com') }}" required autofocus
-                       class="w-full rounded-xl border border-border bg-white px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary">
+            <div class="adm-field">
+                <label class="adm-label" for="username">Admin Login ID / Username</label>
+                <input
+                    id="username"
+                    type="text"
+                    name="username"
+                    value="{{ old('username') }}"
+                    required
+                    autofocus
+                    autocomplete="username"
+                    placeholder="Enter admin username"
+                    class="adm-input"
+                >
             </div>
 
-            <div>
-                <label class="block text-xs font-semibold text-foreground uppercase tracking-wider mb-1">Password</label>
-                <input type="password" name="password" value="admin123" required
-                       class="w-full rounded-xl border border-border bg-white px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary">
+            <div class="adm-field">
+                <label class="adm-label" for="password">Password</label>
+                <div class="adm-pass-wrap">
+                    <input
+                        id="password"
+                        type="password"
+                        name="password"
+                        required
+                        autocomplete="current-password"
+                        placeholder="Enter password"
+                        class="adm-input"
+                        style="padding-right:44px"
+                    >
+                    <button type="button" class="adm-pass-toggle" onclick="togglePassword()" aria-label="Toggle password visibility">
+                        <svg id="eyeIcon" width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                    </button>
+                </div>
             </div>
 
-            <div class="flex items-center justify-between text-xs pt-1">
-                <label class="flex items-center gap-2 cursor-pointer text-muted-foreground">
-                    <input type="checkbox" name="remember" class="rounded border-border text-primary focus:ring-primary/40" checked>
+            <div class="flex-between" style="margin:14px 0 20px">
+                <label style="display:flex;align-items:center;gap:7px;font-size:12.5px;color:#475569;cursor:pointer;font-weight:600">
+                    <input type="checkbox" name="remember" checked style="width:16px;height:16px;accent-color:#6366f1">
                     <span>Remember me</span>
                 </label>
-                <a href="{{ route('home') }}" class="text-primary hover:underline">Back to website</a>
+                <a href="{{ route('home') }}" style="font-size:12.5px;font-weight:700;color:#4f46e5">Back to Website &rarr;</a>
             </div>
 
-            <div class="pt-3">
-                <button type="submit" class="w-full rounded-xl bg-primary py-3 text-sm font-semibold text-white shadow-soft hover:bg-primary-light transition-all">
-                    Sign In
-                </button>
-            </div>
+            <button type="submit" class="btn btn-primary btn-lg w-full">
+                <span>Sign In to Dashboard</span>
+                <svg width="17" height="17" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+            </button>
         </form>
-
-        <div class="mt-8 pt-6 border-t border-border text-center">
-            <span class="text-[11px] text-muted-foreground block">Default Admin Credentials</span>
-            <div class="mt-1 text-xs font-mono text-emerald-800 bg-emerald-50 px-3 py-1.5 rounded-lg inline-block">
-                admin@hillshome.com / admin123
-            </div>
-        </div>
     </div>
 
+    <script>
+        function togglePassword() {
+            const input = document.getElementById('password');
+            if (input) {
+                input.type = input.type === 'password' ? 'text' : 'password';
+            }
+        }
+    </script>
 </body>
 </html>

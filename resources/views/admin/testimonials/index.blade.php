@@ -1,95 +1,201 @@
 @extends('layouts.admin')
 
 @section('title', 'Manage Testimonials')
-@section('page_title', 'Customer Testimonials & Reviews')
+@section('page_title', 'Customer Testimonials & Reviews (CRUD)')
+@section('page_subtitle', 'Add, edit or delete customer reviews and directly upload customer photos')
 
 @section('content')
 
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        
-        <!-- Testimonials List (2 cols) -->
-        <div class="lg:col-span-2 rounded-3xl bg-white p-6 shadow-soft border border-border">
-            <h3 class="text-base font-bold text-foreground mb-4">Published Testimonials</h3>
+    <div class="adm-split-layout">
 
-            <div class="space-y-4">
+        <!-- Published Testimonials -->
+        <div class="adm-section-card">
+            <div class="adm-section-header accent-amber">
+                <div class="adm-section-title-wrap">
+                    <span class="adm-nav-ico ico-amber">
+                        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
+                    </span>
+                    <div>
+                        <h3 class="adm-section-title">Published Reviews ({{ $testimonials->total() }})</h3>
+                        <p class="adm-section-desc">Shown in the Home Page Testimonials slider</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="adm-section-body" style="display:flex;flex-direction:column;gap:14px">
                 @foreach($testimonials as $t)
-                    <div class="p-5 rounded-2xl border border-border bg-[#fafdfb] flex flex-col justify-between space-y-3">
-                        <div class="flex items-center justify-between">
-                            <div>
-                                <h4 class="text-sm font-bold text-foreground">{{ $t->customer_name }}</h4>
-                                <span class="text-xs text-muted-foreground">{{ $t->destination }}</span>
+                    @php
+                        $photoUrl = $t->photo ? (str_starts_with($t->photo, 'http') ? $t->photo : asset($t->photo)) : null;
+                    @endphp
+                    <div class="adm-subbox" style="background:#ffffff;box-shadow:var(--shadow-sm)">
+                        <div class="flex-between">
+                            <div class="flex-row" style="gap:10px">
+                                @if($photoUrl)
+                                    <img src="{{ $photoUrl }}" alt="{{ $t->customer_name }}" style="width:42px;height:42px;border-radius:999px;object-fit:cover;border:2px solid #a7f3d0">
+                                @else
+                                    <div class="adm-user-avatar" style="width:42px;height:42px;font-size:15px">{{ strtoupper(substr($t->customer_name, 0, 1)) }}</div>
+                                @endif
+                                <div>
+                                    <div class="font-bold text-sm">{{ $t->customer_name }}</div>
+                                    <div class="text-xs text-muted">{{ $t->destination }}</div>
+                                </div>
                             </div>
-                            <div class="flex items-center gap-1 text-yellow-400">
-                                @for($i = 0; $i < $t->rating; $i++)
-                                    <svg class="w-4 h-4 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
-                                @endfor
+                            <div style="color:#f59e0b;font-size:15px;letter-spacing:1px">
+                                @for($i = 0; $i < $t->rating; $i++) &#9733; @endfor
                             </div>
                         </div>
 
-                        <p class="text-xs sm:text-sm text-foreground/80 italic leading-relaxed">
+                        <p class="text-sm" style="margin:12px 0;color:#334155;font-style:italic;line-height:1.55">
                             "{{ $t->review }}"
                         </p>
 
-                        <div class="flex items-center justify-end pt-2 border-t border-border">
-                            <form method="POST" action="{{ route('admin.testimonials.delete', $t->id) }}" onsubmit="return confirm('Delete this review?')">
+                        @php
+                            $testEditPayload = [
+                                'customer_name' => $t->customer_name,
+                                'destination' => $t->destination,
+                                'rating' => $t->rating,
+                                'review' => $t->review,
+                                'photo_url' => $photoUrl ?? asset('images/aboutTeam.jpg'),
+                                'action' => route('admin.testimonials.update', $t->id),
+                            ];
+                        @endphp
+                        <div class="flex-row" style="justify-content:flex-end;padding-top:10px;border-top:1px solid #f1f5f9">
+                            <button type="button" class="btn btn-sm btn-soft-sky"
+                                    data-edit="{{ json_encode($testEditPayload) }}"
+                                    onclick="openTestEditModal(JSON.parse(this.dataset.edit))">
+                                Edit
+                            </button>
+                            <form method="POST" action="{{ route('admin.testimonials.delete', $t->id) }}" onsubmit="return confirm('Delete this testimonial?')">
                                 @csrf
                                 @method('DELETE')
-                                <button type="submit" class="text-xs text-red-600 hover:text-red-800 font-medium">
-                                    Delete Testimonial
-                                </button>
+                                <button type="submit" class="btn btn-sm btn-soft-rose">Delete</button>
                             </form>
                         </div>
                     </div>
                 @endforeach
-            </div>
 
-            <div class="mt-6">
-                {{ $testimonials->links() }}
+                <div class="mt-2">{{ $testimonials->links() }}</div>
             </div>
         </div>
 
-        <!-- Add Testimonial Form (1 col) -->
-        <div class="rounded-3xl bg-white p-6 shadow-soft border border-border h-fit">
-            <h3 class="text-base font-bold text-foreground mb-4">Add Testimonial</h3>
-
-            <form method="POST" action="{{ route('admin.testimonials.store') }}" class="space-y-4">
-                @csrf
-
-                <div>
-                    <label class="block text-xs font-semibold text-foreground uppercase tracking-wider mb-1">Customer / Group Name *</label>
-                    <input type="text" name="customer_name" required placeholder="e.g. Rahul Sharma & Family" 
-                           class="w-full rounded-xl border border-border bg-white px-3.5 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary">
+        <!-- Add Testimonial Form -->
+        <div class="adm-section-card">
+            <div class="adm-section-header accent-indigo">
+                <div class="adm-section-title-wrap">
+                    <span class="adm-nav-ico ico-indigo">
+                        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" d="M12 4v16m8-8H4"/></svg>
+                    </span>
+                    <div>
+                        <h3 class="adm-section-title">Add New Review</h3>
+                        <p class="adm-section-desc">Optional direct customer photo upload</p>
+                    </div>
                 </div>
+            </div>
 
-                <div>
-                    <label class="block text-xs font-semibold text-foreground uppercase tracking-wider mb-1">Destination / Trip</label>
-                    <input type="text" name="destination" placeholder="e.g. Kashmir 6D/5N" 
-                           class="w-full rounded-xl border border-border bg-white px-3.5 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary">
-                </div>
+            <div class="adm-section-body">
+                <form method="POST" action="{{ route('admin.testimonials.store') }}" enctype="multipart/form-data">
+                    @csrf
 
-                <div>
-                    <label class="block text-xs font-semibold text-foreground uppercase tracking-wider mb-1">Rating *</label>
-                    <select name="rating" required class="w-full rounded-xl border border-border bg-white px-3.5 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary">
-                        <option value="5">5 Stars (Excellent)</option>
-                        <option value="4">4 Stars (Good)</option>
-                        <option value="3">3 Stars (Average)</option>
-                    </select>
-                </div>
+                    <x-admin.image-upload name="photo_file" label="Customer Photo (Optional)" :current="asset('images/aboutTeam.jpg')" />
 
-                <div>
-                    <label class="block text-xs font-semibold text-foreground uppercase tracking-wider mb-1">Review Text *</label>
-                    <textarea name="review" required rows="4" placeholder="Enter customer experience..." 
-                              class="w-full rounded-xl border border-border bg-white px-3.5 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary"></textarea>
-                </div>
+                    <div class="adm-field">
+                        <label class="adm-label">Customer / Group Name *</label>
+                        <input type="text" name="customer_name" required placeholder="e.g. Rahul Sharma & Family" class="adm-input">
+                    </div>
 
-                <div class="pt-2">
-                    <button type="submit" class="w-full rounded-xl bg-primary py-2.5 text-xs font-semibold text-white shadow-soft hover:bg-primary-light transition-all">
-                        Save Testimonial
-                    </button>
-                </div>
-            </form>
+                    <div class="adm-field">
+                        <label class="adm-label">Destination / Trip</label>
+                        <input type="text" name="destination" placeholder="e.g. Kashmir 6D/5N" class="adm-input">
+                    </div>
+
+                    <div class="adm-field">
+                        <label class="adm-label">Star Rating *</label>
+                        <select name="rating" required class="adm-select">
+                            <option value="5">5 Stars (Excellent)</option>
+                            <option value="4">4 Stars (Great)</option>
+                            <option value="3">3 Stars (Good)</option>
+                        </select>
+                    </div>
+
+                    <div class="adm-field">
+                        <label class="adm-label">Review Text *</label>
+                        <textarea name="review" required rows="4" placeholder="Enter customer experience..." class="adm-textarea"></textarea>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-full mt-3">Save Testimonial</button>
+                </form>
+            </div>
         </div>
 
     </div>
 
+    <!-- Edit Testimonial Modal -->
+    <div id="testEditModal" class="adm-modal-backdrop" onclick="if(event.target === this) closeTestEditModal()">
+        <div class="adm-modal">
+            <div class="adm-modal-head">
+                <h3>Edit Customer Review</h3>
+                <button type="button" class="adm-modal-close" onclick="closeTestEditModal()">&times;</button>
+            </div>
+            <div class="adm-modal-body">
+                <form id="testEditForm" method="POST" enctype="multipart/form-data">
+                    @csrf
+                    @method('PUT')
+
+                    <x-admin.image-upload id="testEditPhotoInput" name="photo_file" label="Upload / Replace Customer Photo" :current="asset('images/aboutTeam.jpg')" />
+
+                    <div class="adm-grid-2">
+                        <div class="adm-field">
+                            <label class="adm-label">Customer Name *</label>
+                            <input type="text" id="testEditName" name="customer_name" required class="adm-input">
+                        </div>
+                        <div class="adm-field">
+                            <label class="adm-label">Destination</label>
+                            <input type="text" id="testEditDest" name="destination" class="adm-input">
+                        </div>
+                    </div>
+
+                    <div class="adm-field">
+                        <label class="adm-label">Rating *</label>
+                        <select id="testEditRating" name="rating" required class="adm-select">
+                            <option value="5">5 Stars</option>
+                            <option value="4">4 Stars</option>
+                            <option value="3">3 Stars</option>
+                        </select>
+                    </div>
+
+                    <div class="adm-field">
+                        <label class="adm-label">Review *</label>
+                        <textarea id="testEditReview" name="review" required rows="4" class="adm-textarea"></textarea>
+                    </div>
+
+                    <div class="flex-between mt-4">
+                        <button type="button" class="btn btn-outline" onclick="closeTestEditModal()">Cancel</button>
+                        <button type="submit" class="btn btn-emerald">Update Testimonial</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
 @endsection
+
+@push('scripts')
+<script>
+    function openTestEditModal(t) {
+        const modal = document.getElementById('testEditModal');
+        const form = document.getElementById('testEditForm');
+        form.action = t.action;
+        document.getElementById('testEditName').value = t.customer_name || '';
+        document.getElementById('testEditDest').value = t.destination || '';
+        document.getElementById('testEditRating').value = t.rating || 5;
+        document.getElementById('testEditReview').value = t.review || '';
+        const preview = modal.querySelector('[data-upload-preview]');
+        if (preview && t.photo_url) preview.src = t.photo_url;
+        modal.classList.add('is-open');
+    }
+
+    function closeTestEditModal() {
+        document.getElementById('testEditModal')?.classList.remove('is-open');
+    }
+</script>
+@endpush

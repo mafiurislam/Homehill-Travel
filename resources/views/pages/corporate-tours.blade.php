@@ -7,7 +7,7 @@
     <!-- Hero Banner with Breadcrumbs -->
     <section class="relative pt-32 pb-20 overflow-hidden">
         <div class="absolute inset-0">
-            <img src="{{ asset('images/corporateTour.jpg') }}" alt="Corporate Tours" class="h-full w-full object-cover">
+            <img src="{{ \App\Services\SiteContent::imageUrl('corporate_hero_image', 'images/corporateTour.jpg') }}" alt="{{ $site['corporate_hero_title'] }}" class="h-full w-full object-cover">
             <div class="absolute inset-0 bg-gradient-to-b from-black/70 via-black/55 to-black/80"></div>
         </div>
 
@@ -17,15 +17,15 @@
                 <span>&gt;</span>
                 <a href="{{ route('services') }}" class="hover:text-white transition-colors">Services</a>
                 <span>&gt;</span>
-                <span class="text-white font-medium">Corporate Tours</span>
+                <span class="text-white font-medium">{{ $site['corporate_hero_title'] }}</span>
             </nav>
 
             <h1 class="text-4xl sm:text-5xl lg:text-6xl font-bold text-white leading-tight">
-                Corporate Tours & Offsites
+                {{ $site['corporate_hero_title'] }}
             </h1>
 
             <p class="mt-4 max-w-2xl mx-auto text-base sm:text-lg text-white/85 leading-relaxed">
-                Professional corporate travel solutions for companies, employee retreats, conferences, and team-building expeditions.
+                {{ $site['corporate_hero_subtitle'] }}
             </p>
         </div>
     </section>
@@ -36,13 +36,13 @@
             <div class="lg:col-span-2 space-y-5">
                 <span class="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold uppercase tracking-[0.2em] text-primary">
                     <span class="h-px w-8 bg-primary/40"></span>
-                    MICE & Retreats
+                    {{ $site['corporate_eyebrow'] }}
                 </span>
                 <h2 class="text-3xl sm:text-4xl font-bold text-foreground">
-                    Seamless Offsites Engineered for Productivity & Team Bonding
+                    {{ $site['corporate_title'] }}
                 </h2>
                 <p class="text-sm sm:text-base text-muted-foreground leading-relaxed">
-                    We manage complete MICE logistics — hotel ballrooms with AV setups, private airport transfers, curated team dinners, and adventure break-out activities in scenic mountain or coastal destinations.
+                    {{ $site['corporate_desc'] }}
                 </p>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
                     <div class="flex items-center gap-3">
