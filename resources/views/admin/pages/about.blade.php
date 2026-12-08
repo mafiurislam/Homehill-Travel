@@ -160,14 +160,14 @@
             </div>
         </div>
 
-        <!-- Section 5: Services Header & Bottom CTA -->
+        <!-- Section 5: Services Header -->
         <div id="sec-cta" class="adm-section-card">
             <div class="adm-section-header accent-rose">
                 <div class="adm-section-title-wrap">
                     <span class="adm-nav-ico ico-rose">5</span>
                     <div>
-                        <h3 class="adm-section-title">Services Heading & Bottom CTA</h3>
-                        <p class="adm-section-desc">Lower sections of the About Us page</p>
+                        <h3 class="adm-section-title">Services Showcase Heading</h3>
+                        <p class="adm-section-desc">Heading above the 6 service cards on the About Us page</p>
                     </div>
                 </div>
             </div>
@@ -184,17 +184,6 @@
                     <div class="adm-field">
                         <label class="adm-label">Services Subtitle</label>
                         <input type="text" name="about_services_subtitle" value="{{ $site['about_services_subtitle'] }}" class="adm-input">
-                    </div>
-                </div>
-
-                <div class="adm-grid-2 mt-3">
-                    <div class="adm-field">
-                        <label class="adm-label">CTA Headline</label>
-                        <input type="text" name="about_cta_title" value="{{ $site['about_cta_title'] }}" class="adm-input">
-                    </div>
-                    <div class="adm-field">
-                        <label class="adm-label">CTA Subtitle</label>
-                        <input type="text" name="about_cta_subtitle" value="{{ $site['about_cta_subtitle'] }}" class="adm-input">
                     </div>
                 </div>
             </div>

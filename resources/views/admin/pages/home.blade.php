@@ -15,7 +15,6 @@
         <a href="#sec-featured" class="adm-jump-pill">5. Featured Tours</a>
         <a href="#sec-steps" class="adm-jump-pill">6. 4 Simple Steps</a>
         <a href="#sec-gallery" class="adm-jump-pill">7. Gallery & Reviews</a>
-        <a href="#sec-cta" class="adm-jump-pill">8. Adventure CTA</a>
     </div>
 
     <form id="homePageForm" method="POST" action="{{ route('admin.pages.home.update') }}" enctype="multipart/form-data">
@@ -367,54 +366,6 @@
                             <label class="adm-label">Subtitle</label>
                             <input type="text" name="home_testimonials_subtitle" value="{{ $site['home_testimonials_subtitle'] }}" class="adm-input">
                         </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Section 9: Bottom Adventure CTA Banner -->
-        <div id="sec-cta" class="adm-section-card">
-            <div class="adm-section-header accent-orange">
-                <div class="adm-section-title-wrap">
-                    <span class="adm-nav-ico ico-orange">8</span>
-                    <div>
-                        <h3 class="adm-section-title">Bottom Adventure CTA Banner & Stats</h3>
-                        <p class="adm-section-desc">Dark green call-to-action card with 4 achievement metrics</p>
-                    </div>
-                </div>
-            </div>
-            <div class="adm-section-body">
-                <div class="adm-grid-4 mb-4">
-                    @for($i = 1; $i <= 4; $i++)
-                        <div class="adm-subbox">
-                            <div class="adm-field">
-                                <label class="adm-label">CTA Stat {{ $i }} Value</label>
-                                <input type="text" name="home_cta_stat{{ $i }}_val" value="{{ $site["home_cta_stat{$i}_val"] }}" class="adm-input">
-                            </div>
-                            <div class="adm-field">
-                                <label class="adm-label">Label</label>
-                                <input type="text" name="home_cta_stat{{ $i }}_label" value="{{ $site["home_cta_stat{$i}_label"] }}" class="adm-input">
-                            </div>
-                        </div>
-                    @endfor
-                </div>
-
-                <div class="adm-grid-2">
-                    <div class="adm-field">
-                        <label class="adm-label">CTA Headline</label>
-                        <input type="text" name="home_cta_title" value="{{ $site['home_cta_title'] }}" class="adm-input">
-                    </div>
-                    <div class="adm-field">
-                        <label class="adm-label">CTA Subtitle</label>
-                        <input type="text" name="home_cta_subtitle" value="{{ $site['home_cta_subtitle'] }}" class="adm-input">
-                    </div>
-                    <div class="adm-field">
-                        <label class="adm-label">Primary Button Label</label>
-                        <input type="text" name="home_cta_btn" value="{{ $site['home_cta_btn'] }}" class="adm-input">
-                    </div>
-                    <div class="adm-field">
-                        <label class="adm-label">WhatsApp Button Label</label>
-                        <input type="text" name="home_cta_whatsapp_btn" value="{{ $site['home_cta_whatsapp_btn'] }}" class="adm-input">
                     </div>
                 </div>
             </div>

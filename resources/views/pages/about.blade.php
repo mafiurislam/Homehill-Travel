@@ -222,47 +222,4 @@
         </div>
     </section>
 
-    <!-- CTA Banner -->
-    <section class="container-px mx-auto max-w-7xl my-20">
-        <div class="rounded-3xl bg-primary p-8 sm:p-14 text-center text-white shadow-float relative overflow-hidden">
-            <div class="relative z-10 max-w-3xl mx-auto">
-                <div class="grid grid-cols-2 sm:grid-cols-4 gap-6 mb-10 pb-8 border-b border-white/20 text-center">
-                    <div>
-                        <div class="text-3xl sm:text-4xl font-extrabold text-white">{{ $site['home_cta_stat1_val'] }}</div>
-                        <span class="text-xs text-emerald-200 mt-1 block">{{ $site['home_cta_stat1_label'] }}</span>
-                    </div>
-                    <div>
-                        <div class="text-3xl sm:text-4xl font-extrabold text-white">{{ $site['home_cta_stat2_val'] }}</div>
-                        <span class="text-xs text-emerald-200 mt-1 block">{{ $site['home_cta_stat2_label'] }}</span>
-                    </div>
-                    <div>
-                        <div class="text-3xl sm:text-4xl font-extrabold text-white">{{ $site['home_cta_stat3_val'] }}</div>
-                        <span class="text-xs text-emerald-200 mt-1 block">{{ $site['home_cta_stat3_label'] }}</span>
-                    </div>
-                    <div>
-                        <div class="text-3xl sm:text-4xl font-extrabold text-white">{{ $site['home_cta_stat4_val'] }}</div>
-                        <span class="text-xs text-emerald-200 mt-1 block">{{ $site['home_cta_stat4_label'] }}</span>
-                    </div>
-                </div>
-
-                <h2 class="text-3xl sm:text-4xl lg:text-5xl font-bold leading-tight">{{ $site['about_cta_title'] }}</h2>
-                <p class="mt-3 text-sm sm:text-base text-emerald-100/90 leading-relaxed max-w-xl mx-auto">
-                    {{ $site['about_cta_subtitle'] }}
-                </p>
-
-                <div class="mt-8 flex flex-wrap justify-center gap-4">
-                    <a href="{{ route('packages.index') }}" class="group inline-flex items-center gap-2 rounded-full bg-white px-7 py-3.5 text-sm font-semibold text-primary shadow-soft hover:bg-emerald-50 transition-all">
-                        <span>{{ $site['home_cta_btn'] }}</span>
-                        <svg class="h-4 w-4 transition-transform group-hover:translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
-                    </a>
-                    
-                    <a href="https://wa.me/{{ $waNumber }}?text={{ $waMsg }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 rounded-full bg-[#25D366] px-7 py-3.5 text-sm font-semibold text-white shadow-soft hover:brightness-105 transition-all">
-                        <svg class="h-4 w-4 fill-current" viewBox="0 0 24 24"><path d="M12.031 2C6.495 2 2 6.495 2 12.031c0 1.968.568 3.805 1.554 5.358L2 22l4.773-1.523A9.974 9.974 0 0012.031 22C17.568 22 22 17.505 22 12.031 22 6.495 17.568 2 12.031 2zm5.79 14.394c-.24.673-1.397 1.285-1.928 1.365-.497.075-1.144.108-3.411-.83-2.902-1.201-4.757-4.148-4.901-4.341-.143-.193-1.168-1.553-1.168-2.96 0-1.408.736-2.099.997-2.387.261-.287.57-.359.761-.359.19 0 .381.002.548.01.177.009.414-.067.648.495.24.575.814 1.986.885 2.13.072.143.12.311.024.498-.096.186-.144.3-.287.467-.144.167-.302.373-.432.5-.144.144-.294.3-.127.587.167.287.742 1.226 1.593 1.984 1.096.976 2.02 1.278 2.308 1.422.287.144.455.12.623-.072.167-.193.717-.837.909-1.125.19-.287.382-.24.644-.144.263.096 1.666.786 1.953.93.287.144.478.215.548.334.072.12.072.694-.168 1.367z"/></svg>
-                        <span>{{ $site['home_cta_whatsapp_btn'] }}</span>
-                    </a>
-                </div>
-            </div>
-        </div>
-    </section>
-
 @endsection
